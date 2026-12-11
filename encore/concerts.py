@@ -72,11 +72,13 @@ def search_artist(artist_name, lat, lon, radius_miles, api_key):
     return events
 
 
-def find_events(artists, lat, lon, radius_miles, api_key, max_artists=25):
+def find_events(artists, lat, lon, radius_miles, api_key, max_artists=25, progress=None):
     """Search for each of your top artists; returns (events, artists_not_found)."""
     events, seen_ids, not_found = [], set(), []
     for artist in artists[:max_artists]:
         found = search_artist(artist["name"], lat, lon, radius_miles, api_key)
+        if progress:
+            progress(artist["name"], len(found))
         if not found:
             not_found.append(artist["name"])
         for event in found:

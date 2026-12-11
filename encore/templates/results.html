@@ -1,10 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="results-head">
-  <p class="kicker">{{ events|length }} show{{ '' if events|length == 1 else 's' }} within {{ radius }} mi of {{ place }}
-    · <a href="{{ url_for('location') }}">change</a></p>
-  <blockquote class="tagline">“{{ tagline }}”
-    <cite>— a Markov chain trained on your top track titles. Plausible, not meant.</cite></blockquote>
+  <h1 class="tagline" title="Written by a Markov chain from your top track titles">“{{ tagline }}”</h1>
+  <p class="kicker">{{ events|length }} show{{ '' if events|length == 1 else 's' }} near you · <a href="{{ url_for('location', manual=1) }}">change</a></p>
 </section>
 
 <section class="tickets">
@@ -13,13 +11,11 @@
     <div class="stub">
       <span class="month">{{ e.date | month_abbr }}</span>
       <span class="day">{{ e.date[8:10] }}</span>
-      <span class="rank">#{{ loop.index }}</span>
     </div>
     <div class="body">
-      <h3>{{ e.artist }}</h3>
-      <p>{{ e.venue }}{% if e.city %} · {{ e.city }}{% endif %} · {{ '%.0f' % e.distance_miles }} mi</p>
       <details>
-        <summary>Why am I seeing this? <span class="score">score {{ '%.2f' % e.score.total }}</span></summary>
+        <summary><h3>{{ e.artist }}</h3>
+          <p>{{ e.venue }} · {{ '%.0f' % e.distance_miles }} mi</p></summary>
         <ul>{% for r in e.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
       </details>
     </div>
@@ -30,34 +26,22 @@
   {% endfor %}
 </section>
 
-{% if chart %}
-<section class="panel">
-  <h2>Love vs. distance</h2>
-  <img class="chart" src="data:image/png;base64,{{ chart }}" alt="Scatter plot of affinity versus distance for each matched show">
-</section>
-{% endif %}
+<details class="more">
+  <summary>Ask the concert buddy</summary>
+  <div class="chat">
+    <div id="log"></div>
+    <form id="chat-form"><input id="msg" autocomplete="off" placeholder="When is Mitski playing?"><button class="btn small">Send</button></form>
+  </div>
+</details>
 
-<section class="panel chat">
-  <h2>Ask the concert buddy</h2>
-  <p class="quiet">An ELIZA: pattern rules + pronoun reflection. Try “when is Mitski playing?”, “what's soon?”, or “I feel tired”.</p>
-  <div id="log"></div>
-  <form id="chat-form"><input id="msg" autocomplete="off" placeholder="Say something…"><button class="btn small">Send</button></form>
-</section>
-
-<section class="panel bias">
-  <h2>How this ranking is biased</h2>
-  <p>Score = <b>{{ weights.affinity }}</b> × affinity + <b>{{ weights.closeness }}</b> × closeness + <b>{{ weights.soonness }}</b> × soon-ness.
-     I picked those weights; they aren't neutral.</p>
-  <ul>
-    <li>Spotify “top artists” over-weights what you played <em>recently</em>, on <em>Spotify</em>.</li>
-    <li>Ticketmaster skews to big venues and big cities — DIY and small-room shows are invisible.</li>
-    <li>Names are matched as symbols, not understood. Renamed or accented artists can be missed.</li>
-  </ul>
-  {% if not_found %}
-  <details><summary>{{ not_found|length }} of your artists had no shows we could find</summary>
-    <p class="quiet">{{ not_found | join(', ') }}</p></details>
-  {% endif %}
-</section>
+<details class="more">
+  <summary>How this works</summary>
+  <p>Score = {{ weights.affinity }} × how much you listen + {{ weights.closeness }} × how close + {{ weights.soonness }} × how soon.
+     I picked those weights; they aren't neutral. Spotify favors what you played lately, Ticketmaster favors big venues,
+     and names are matched as symbols, not understood. The tagline above is a Markov chain built from your top track titles.</p>
+  {% if chart %}<img class="chart" src="data:image/png;base64,{{ chart }}" alt="Scatter plot of affinity versus distance for each matched show">{% endif %}
+  {% if not_found %}<p class="quiet">No shows found for: {{ not_found | join(', ') }}</p>{% endif %}
+</details>
 
 <script>
   const log = document.getElementById('log');

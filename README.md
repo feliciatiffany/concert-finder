@@ -18,7 +18,26 @@ The full lesson-to-code map is in **[PLAN.md](PLAN.md)**.
 - **Bias panel** listing what the model gets wrong and which artists it couldn't find
 - **Demo mode** — runs with no API keys (great for presenting)
 
-## Run it
+## Simple terminal version
+
+```bash
+python cli.py
+```
+
+It opens Spotify login in your browser, asks for your zip code and how many miles, then prints
+which of your top artists are playing nearby, best match first, with ticket links.
+
+### Get your keys
+
+1. **Spotify** — go to https://developer.spotify.com/dashboard → **Create app**.
+   - Redirect URI: `http://127.0.0.1:5173/callback`
+   - Tick **Web API**, save.
+   - Open **Settings** → copy **Client ID** and **Client secret** into `.env`.
+   - Under **User Management**, add the email of your Spotify account.
+2. **Ticketmaster** — go to https://developer.ticketmaster.com → sign up → **My Apps** →
+   copy the **Consumer Key** into `.env` as `TICKETMASTER_API_KEY`.
+
+## Run the web version
 
 ```bash
 python3 -m venv .venv

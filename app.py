@@ -11,7 +11,7 @@ from flask import Flask, flash, jsonify, redirect, render_template, request, ses
 
 from encore import chart, concerts, demo, eliza, markov, spotify
 from encore.automata import APP_FLOW, is_valid_zip, step
-from encore.ranking import WEIGHTS, rank_events
+from encore.ranking import WEIGHTS, haversine_miles, rank_events
 
 load_dotenv()
 
@@ -107,9 +107,10 @@ def location():
         return redirect(url_for("home"))
 
     if request.method == "GET":
-        return render_template("location.html", demo=session.get("demo"))
+        return render_template("location.html", demo=session.get("demo"),
+                               manual=request.args.get("manual") == "1")
 
-    radius = int(request.form.get("radius", 50))
+    radius = int(request.form.get("radius", 25))
     lat, lon = request.form.get("lat"), request.form.get("lon")
     zip_code = request.form.get("zip", "").strip()
 
@@ -119,12 +120,17 @@ def location():
         place = concerts.geocode_zip(zip_code)
         if place is None:
             flash(f"Couldn't find zip {zip_code}.")
-            return redirect(url_for("location"))
+            return redirect(url_for("location", manual=1))
     elif session.get("demo") and not zip_code:
         place = demo.HOME
     else:
         flash("That isn't a zip code our automaton accepts (try 10011 or 10011-1234).")
-        return redirect(url_for("location"))
+        return redirect(url_for("location", manual=1))
+
+    # The demo's sample shows are all in New York; if you're far away, show NYC instead.
+    if session.get("demo") and haversine_miles(place[0], place[1], demo.HOME[0], demo.HOME[1]) > 100:
+        flash("Demo shows are New York only, so you're seeing New York. Connect Spotify for your real city.")
+        place = demo.HOME
 
     session["lat"], session["lon"], session["place"] = place
     session["radius"] = radius
@@ -170,7 +176,7 @@ def results():
             return redirect(url_for("home"))
         except RuntimeError as error:
             flash(str(error))
-            return redirect(url_for("location"))
+            return redirect(url_for("location", manual=1))
         RESULTS[uid] = data
         advance("search")
     else:

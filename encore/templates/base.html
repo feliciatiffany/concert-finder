@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Encore — your artists, near you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Special+Elite&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   {% block header %}
   <header class="masthead">
     <a href="{{ url_for('home') }}" class="wordmark">ENCORE</a>
-    <span class="machine" title="The app is a state machine — this is its current state">
-      state: <code>{{ machine_state }}</code>
-    </span>
-    {% if machine_state != 'START' %}<a href="{{ url_for('logout') }}" class="quiet">Log out</a>{% endif %}
+    {% if machine_state != 'START' %}<a href="{{ url_for('logout') }}" class="quiet logout">Log out</a>{% endif %}
   </header>
   {% endblock %}
   <main>
@@ -22,6 +22,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  {% block footer %}<footer>Built for <em>Rules, Machines &amp; Meaning</em> · see PLAN.md for the lesson map</footer>{% endblock %}
+  {% block footer %}{% endblock %}
 </body>
 </html>
