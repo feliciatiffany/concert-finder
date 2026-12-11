@@ -19,12 +19,13 @@ a { color: var(--fg); }
 .machine code { color: var(--fg); }
 .quiet { color: var(--muted); font-size: 14px; }
 
-/* Home */
-.hero { text-align: center; padding-top: 12px; }
-.hero h1 { font: 600 clamp(28px, 5vw, 40px)/1.15 var(--sans); margin: 28px 0 10px; letter-spacing: -.01em; }
-.lede { color: var(--muted); margin: 0 auto; max-width: 40ch; }
-.actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
-.panel .actions { justify-content: flex-start; }
+/* Home: just the record player and one line */
+.hero { min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 28px; text-decoration: none; color: var(--fg); }
+.hero .line { margin: 0; font-size: 17px; color: var(--muted); transition: color .2s; }
+.hero:hover .line, .hero:focus .line { color: var(--fg); }
+.hero:hover .vinyl { animation-duration: 1.2s; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 
 /* Record player */
 .turntable { width: min(340px, 85vw); height: auto; display: block; margin: 0 auto; }
