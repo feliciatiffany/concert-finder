@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Who you play on repeat,<br>playing <span class="ink">near you.</span></h1>
+  <p class="lede">Connect Spotify. Encore reads your top artists, checks who's touring
+    within reach, and ranks the shows — then shows you exactly why.</p>
+  <div class="actions">
+    {% if spotify_ready %}
+      <a class="btn" href="{{ url_for('login') }}">Connect Spotify</a>
+    {% else %}
+      <span class="btn disabled" title="Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to .env">Connect Spotify</span>
+    {% endif %}
+    <a class="btn ghost" href="{{ url_for('start_demo') }}">Try the demo</a>
+  </div>
+</section>
+
+<ol class="pipeline">
+  <li><b>Read</b> your top 50 artists</li>
+  <li><b>Recognize</b> your zip with a finite automaton</li>
+  <li><b>Search</b> concerts within your radius</li>
+  <li><b>Rank</b> with a visible formula + merge sort</li>
+  <li><b>Explain</b> every result</li>
+</ol>
+{% endblock %}

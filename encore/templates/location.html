@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <h2>Where are you?</h2>
+  <form method="post" id="loc-form">
+    <label>Zip code
+      <input name="zip" id="zip" inputmode="numeric" autocomplete="postal-code"
+             placeholder="{{ '10011 (or leave blank for the demo city)' if demo else '10011' }}">
+    </label>
+    <p class="dfa-hint" id="dfa-hint">The automaton is waiting for input…</p>
+    <label>Within
+      <select name="radius">
+        {% for r in [10, 25, 50, 100] %}<option value="{{ r }}" {{ 'selected' if r == 25 }}>{{ r }} miles</option>{% endfor %}
+      </select>
+    </label>
+    <input type="hidden" name="lat" id="lat"><input type="hidden" name="lon" id="lon">
+    <div class="actions">
+      <button class="btn" type="submit">Find shows</button>
+      <button class="btn ghost" type="button" id="geo">Use my location</button>
+    </div>
+  </form>
+</section>
+<script>
+  // A live mirror of the server's zip DFA so you can watch states change as you type.
+  const zip = document.getElementById('zip'), hint = document.getElementById('dfa-hint');
+  zip.addEventListener('input', () => {
+    let state = 0;
+    for (const c of zip.value) {
+      const digit = /\d/.test(c);
+      if (digit && state < 5) state++;
+      else if (c === '-' && state === 5) state = 6;
+      else if (digit && state >= 6 && state < 10) state++;
+      else { state = null; break; }
+    }
+    const ok = state === 5 || state === 10;
+    hint.textContent = state === null ? 'Dead state — this input can never be accepted.'
+      : `State q${state}` + (ok ? ' — accepted ✓' : ' — not yet accepting');
+    hint.className = 'dfa-hint ' + (state === null ? 'bad' : ok ? 'good' : '');
+  });
+  document.getElementById('geo').addEventListener('click', () => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('lat').value = pos.coords.latitude;
+      document.getElementById('lon').value = pos.coords.longitude;
+      document.getElementById('loc-form').submit();
+    }, () => alert("Couldn't get your location — type a zip instead."));
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="results-head">
+  <p class="kicker">{{ events|length }} show{{ '' if events|length == 1 else 's' }} within {{ radius }} mi of {{ place }}
+    · <a href="{{ url_for('location') }}">change</a></p>
+  <blockquote class="tagline">“{{ tagline }}”
+    <cite>— a Markov chain trained on your top track titles. Plausible, not meant.</cite></blockquote>
+</section>
+
+<section class="tickets">
+  {% for e in events %}
+  <article class="ticket">
+    <div class="stub">
+      <span class="month">{{ e.date | month_abbr }}</span>
+      <span class="day">{{ e.date[8:10] }}</span>
+      <span class="rank">#{{ loop.index }}</span>
+    </div>
+    <div class="body">
+      <h3>{{ e.artist }}</h3>
+      <p>{{ e.venue }}{% if e.city %} · {{ e.city }}{% endif %} · {{ '%.0f' % e.distance_miles }} mi</p>
+      <details>
+        <summary>Why am I seeing this? <span class="score">score {{ '%.2f' % e.score.total }}</span></summary>
+        <ul>{% for r in e.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+      </details>
+    </div>
+    {% if e.url %}<a class="btn small" href="{{ e.url }}" target="_blank" rel="noopener">Tickets</a>{% endif %}
+  </article>
+  {% else %}
+  <p class="empty">None of your top artists are playing within {{ radius }} miles right now. Try a bigger radius?</p>
+  {% endfor %}
+</section>
+
+{% if chart %}
+<section class="panel">
+  <h2>Love vs. distance</h2>
+  <img class="chart" src="data:image/png;base64,{{ chart }}" alt="Scatter plot of affinity versus distance for each matched show">
+</section>
+{% endif %}
+
+<section class="panel chat">
+  <h2>Ask the concert buddy</h2>
+  <p class="quiet">An ELIZA: pattern rules + pronoun reflection. Try “when is Mitski playing?”, “what's soon?”, or “I feel tired”.</p>
+  <div id="log"></div>
+  <form id="chat-form"><input id="msg" autocomplete="off" placeholder="Say something…"><button class="btn small">Send</button></form>
+</section>
+
+<section class="panel bias">
+  <h2>How this ranking is biased</h2>
+  <p>Score = <b>{{ weights.affinity }}</b> × affinity + <b>{{ weights.closeness }}</b> × closeness + <b>{{ weights.soonness }}</b> × soon-ness.
+     I picked those weights; they aren't neutral.</p>
+  <ul>
+    <li>Spotify “top artists” over-weights what you played <em>recently</em>, on <em>Spotify</em>.</li>
+    <li>Ticketmaster skews to big venues and big cities — DIY and small-room shows are invisible.</li>
+    <li>Names are matched as symbols, not understood. Renamed or accented artists can be missed.</li>
+  </ul>
+  {% if not_found %}
+  <details><summary>{{ not_found|length }} of your artists had no shows we could find</summary>
+    <p class="quiet">{{ not_found | join(', ') }}</p></details>
+  {% endif %}
+</section>
+
+<script>
+  const log = document.getElementById('log');
+  document.getElementById('chat-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const input = document.getElementById('msg'), text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    log.insertAdjacentHTML('beforeend', `<p class="you"></p>`);
+    log.lastElementChild.textContent = text;
+    const res = await fetch('{{ url_for("chat") }}', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: text})});
+    const {reply} = await res.json();
+    log.insertAdjacentHTML('beforeend', `<p class="bot"></p>`);
+    log.lastElementChild.textContent = reply;
+  });
+</script>
+{% endblock %}
