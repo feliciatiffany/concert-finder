@@ -25,7 +25,9 @@ python cli.py
 ```
 
 It opens Spotify login in your browser, asks for your zip code and how many miles, then prints
-which of your top artists are playing nearby, best match first, with ticket links.
+which of your top artists are playing nearby (from SeatGeek), best match first, with ticket links.
+
+**How it works, step by step:** see [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
 ### Get your keys
 
@@ -34,8 +36,9 @@ which of your top artists are playing nearby, best match first, with ticket link
    - Tick **Web API**, save.
    - Open **Settings** → copy **Client ID** and **Client secret** into `.env`.
    - Under **User Management**, add the email of your Spotify account.
-2. **Ticketmaster** — go to https://developer.ticketmaster.com → sign up → **My Apps** →
-   copy the **Consumer Key** into `.env` as `TICKETMASTER_API_KEY`.
+2. **SeatGeek** — sign in at https://seatgeek.com → go to https://seatgeek.com/account/develop →
+   **Create an App** → copy the **Client ID** into `.env` as `SEATGEEK_CLIENT_ID`.
+   (Ticketmaster's developer sign-up is for businesses only, so the terminal version uses SeatGeek.)
 
 ## Run the web version
 

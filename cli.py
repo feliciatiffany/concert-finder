@@ -1,6 +1,11 @@
 """Encore in the terminal: which of your Spotify artists are playing near you?
 
 Run:  python cli.py
+
+How it goes (details in HOW_IT_WORKS.md):
+  1. read keys from .env          4. ask zip (checked by an automaton)
+  2. log in to Spotify            5. search SeatGeek for each top artist
+  3. get your top artists         6. score, merge-sort, print the shows
 """
 
 import os
@@ -12,7 +17,7 @@ from urllib.parse import parse_qs, urlparse
 
 from dotenv import load_dotenv
 
-from encore import concerts, spotify
+from encore import concerts, seatgeek, spotify
 from encore.automata import is_valid_zip
 from encore.ranking import rank_events
 
@@ -25,7 +30,7 @@ def load_keys():
     keys = {
         "client_id": os.environ.get("SPOTIFY_CLIENT_ID"),
         "client_secret": os.environ.get("SPOTIFY_CLIENT_SECRET"),
-        "ticketmaster": os.environ.get("TICKETMASTER_API_KEY"),
+        "seatgeek": os.environ.get("SEATGEEK_CLIENT_ID"),
         "redirect_uri": os.environ.get("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:5173/callback"),
     }
     missing = [name for name, value in keys.items() if not value]
@@ -123,13 +128,17 @@ def main():
 
     lat, lon, label = ask_zip()
     radius = ask_radius()
-    print(f"\nSearching Ticketmaster near {label}...")
+    print(f"\nSearching SeatGeek near {label}...")
 
     def show_progress(name, count):
         print(f"  {name}: {count} show{'s' if count != 1 else ''}")
 
-    events, _ = concerts.find_events(artists, lat, lon, radius, keys["ticketmaster"],
-                                     progress=show_progress)
+    try:
+        events, _ = seatgeek.find_events(artists, lat, lon, radius, keys["seatgeek"],
+                                         progress=show_progress)
+    except PermissionError as error:
+        print(error)
+        sys.exit(1)
     print_shows(rank_events(events, artists, radius))
 
 
