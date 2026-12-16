@@ -9,9 +9,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const scene = createScene($("stage"));
-// The CSS grid decides where the room goes; the scene fits itself into that box.
+// The start screen is stacked (room on top, words underneath); every later step has the words
+// on the left and the room on the right. Coming back from Spotify (?connected) skips the start.
+document.body.classList.toggle("stacked", !location.search.includes("connected"));
+
+// Where the room goes: on the start screen, the space above the words; otherwise the CSS #frame box.
+function roomBox() {
+  const words = document.querySelector(".intro-inner").getBoundingClientRect();
+  if (!document.body.classList.contains("stacked") || !words.height) return $("frame").getBoundingClientRect();
+  const pad = Math.min(32, innerWidth * 0.04);
+  return new DOMRect(pad, pad / 2, innerWidth - 2 * pad, Math.max(120, words.top - pad));
+}
+// The scene fits itself into that box.
 const fitFrame = () => {
-  scene.setFrame($("frame").getBoundingClientRect());
+  scene.setFrame(roomBox());
   scene.setCard($("card").getBoundingClientRect());   // where the sleeve parks
 };
 fitFrame();
@@ -23,8 +34,20 @@ const state = { demo: false, artists: [], count: 0, radius: 25 };
 // Show one step's words. "zip" and "results" are printed on the sleeve card.
 function show(step) {
   document.querySelectorAll("[data-step]").forEach((el) => { el.hidden = el.dataset.step !== step; });
+  const stacked = step === "connect";
+  if (stacked || document.body.classList.contains("stacked")) {
+    document.body.classList.toggle("stacked", stacked);
+    fitFrame();   // fit the room above the words, or move it back to the right column
+  }
   const onCard = step === "zip" || step === "results";
-  if (onCard) $("card").style.backgroundImage = `url(${scene.art[step === "zip" ? "front" : "back"]})`;
+  if (onCard) {
+    $("card").style.backgroundImage = `url(${scene.art[step === "zip" ? "front" : "back"]})`;
+    // centered at first; later printed right on the cover standing beside the record player
+    const b = scene.cardBox(), el = $("card");
+    Object.assign(el.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+    el.style.setProperty("--card", `${b.w}px`);   // the text scales with the card
+    el.style.fontSize = "";                // fitCard() may have shrunk it for a long list
+  }
   $("card").classList.toggle("on", onCard);
 }
 const CARD_FADE = 0.5;   // matches the .card opacity transition
@@ -32,10 +55,10 @@ const CARD_FADE = 0.5;   // matches the .card opacity transition
 // ---------------------------------------------------------------------------
 // Step 1 — connect
 // ---------------------------------------------------------------------------
-// Hover the record: it turns, the ring fills over 5 seconds while "..." types five times,
+// Hover the record: it turns, the ring fills over 3 seconds while "..." types three times,
 // and when the ring is full it connects. Moving away resets it; a click connects at once.
 const connect = $("connect"), dots = connect.querySelector(".dots");
-const HOLD = 5000;
+const HOLD = 3000;
 let holding = null;
 connect.addEventListener("pointerenter", (e) => {
   if (e.pointerType !== "mouse") return;
@@ -70,7 +93,7 @@ async function start() {
   state.demo = session.demo;
   if (session.connected) {
     $("logout").hidden = false;
-    $("logout").textContent = session.demo ? "Leave demo" : "Log out";
+    $("logout").textContent = session.demo ? "Example account · Leave" : "Log out";
     loading();
   } else {
     show("connect");
@@ -179,42 +202,65 @@ async function search(lat, lon, label) {
 }
 
 // ---------------------------------------------------------------------------
-// Step 5 — results + genre stickers on the turntable
+// Step 5 — results on the cover, each artist with its genre sticker
 // ---------------------------------------------------------------------------
 async function results(shows) {
   $("results-title").textContent = shows.length ? "Playing near you" : "Quiet night nearby";
   const list = $("shows");
   list.innerHTML = shows.length ? "" : `<li class="empty">None of your top artists are playing that close. Try another zip.</li>`;
-  shows.forEach((s, i) => {
+
+  // One row per artist + venue (best match first), its dates together: "Dec 26 & 27".
+  const rows = [];
+  for (const s of shows) {
+    const row = rows.find((r) => r.artist === s.artist && r.venue === s.venue);
+    if (row) row.dates.push(s.date);
+    else rows.push({ artist: s.artist, venue: s.venue, miles: s.distance_miles, url: s.url, genres: s.genres, dates: [s.date] });
+  }
+  const artists = [...new Set(rows.map((r) => r.artist))];
+  rows.forEach((r, i) => {
     const li = document.createElement("li");
     li.style.animationDelay = `${i * 0.06}s`;
-    const date = `${s.date.slice(5, 7)}-${s.date.slice(8, 10)}-${s.date.slice(0, 4)}`;   // MM-DD-YYYY
-    const inner = `<span class="name">${esc(s.artist)}${s.url ? "<i>↗</i>" : ""}</span>
-      <span class="meta">${date} · ${esc(s.venue)} · ${Math.round(s.distance_miles)} mi</span>`;
-    li.innerHTML = s.url
-      ? `<a class="show" href="${esc(s.url)}" target="_blank" rel="noopener">${inner}</a>`
+    const inner = `<span class="text"><span class="name">${esc(r.artist)}${r.url ? "<i>↗</i>" : ""}</span>
+      <span class="meta">${datesLabel(r.dates)} · ${esc(r.venue)} · ${Math.round(r.miles)} mi</span></span>`;
+    li.innerHTML = r.url
+      ? `<a class="show" href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a>`
       : `<div class="show">${inner}</div>`;
+    // the artist's genre sticker on the left (same artist, same sticker)
+    const seed = artists.indexOf(r.artist) + 1;
+    const sticker = renderSticker({ genre: genreFor(r.genres), text: r.artist, seed, size: 160 });
+    sticker.className = "sticker";
+    sticker.style.setProperty("--tilt", `${((seed * 37) % 17) - 8}deg`);
+    li.firstElementChild.prepend(sticker);
     list.append(li);
   });
 
-  // One sticker per artist with a show (or your top artists if nothing was found).
-  const seen = new Set();
-  const people = [];
-  for (const s of shows) if (!seen.has(s.artist)) { seen.add(s.artist); people.push({ name: s.artist, genres: s.genres }); }
-  if (!people.length) for (const a of state.artists.slice(0, 6)) people.push({ name: a.name, genres: a.genres });
-  const canvases = people.map((p, i) => renderSticker({ genre: genreFor(p.genres), text: p.name, seed: i + 1, size: 384 }));
   if (shows[0]) scene.setLabel(shows[0].artist);
-  // stickers land on the turntable, then the sleeve comes back showing its back: the shows
-  await scene.addStickers(canvases);   // the camera is already looking down on the record player
-  await wait(0.8);
-  await scene.sleeveToCard("back");
+  await wait(0.6);
+  await scene.sleeveToCard("back");    // the shows appear right on the cover standing beside the record player
   show("results");
+  fitCard();
+}
+
+// "Dec 26", "Dec 26 & 27", "Dec 30 & Jan 2"
+function datesLabel(isoDates) {
+  const ds = [...new Set(isoDates)].sort().map((d) => new Date(`${d}T12:00:00`));
+  const month = (d) => d.toLocaleDateString("en-US", { month: "short" });
+  return ds.map((d, i) => (i && month(d) === month(ds[i - 1]) ? `${d.getDate()}` : `${month(d)} ${d.getDate()}`)).join(" & ");
+}
+
+// Every show on the cover, no scrolling: shrink the card's type until the list fits.
+function fitCard() {
+  const card = $("card"), list = $("shows");
+  let size = parseFloat(getComputedStyle(card).fontSize);
+  while (list.scrollHeight > list.clientHeight + 1 && size > 7) {
+    size -= 0.5;
+    card.style.fontSize = `${size}px`;
+  }
 }
 
 $("again").addEventListener("click", async () => {
   show("flip");
   await wait(CARD_FADE);
-  scene.goTo("room", 2.6);
   await scene.flipCard("front");
   zipStep();
 });

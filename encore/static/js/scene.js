@@ -1153,8 +1153,19 @@ export function createScene(container) {
   // Close-ups keep the room's own isometric angle and only glide in: the target moves to
   // the thing that matters and the zoom is a multiple of the whole-room fit, so they
   // scale with the frame on any screen.
+  const CLOSE_ZOOM = 3.0;   // "close": the middle of the room, zoomed until it fills the screen (behind the card)
   function resolveView(name) {
     const room = roomView();
+    if (name === "close") return { target: room.target, dir: room.dir, zoom: room.zoom * CLOSE_ZOOM };
+    if (name === "deck") {
+      // straight in front of the console, a little above table height: the record player and the
+      // cover on its stand beside it. Zoomed so the cover is big enough to print the shows on.
+      const platter = worldOf(deck.group, V(0, DECK_TOP, 0));
+      const cover = stand.anchor.getWorldPosition(V());
+      const w = container.clientWidth || 1, h = container.clientHeight || 1;
+      const coverPx = Math.min(h * 0.62, w * 0.4);   // big enough to read the whole list printed on it
+      return { target: platter.lerp(cover, 0.5), dir: FRONT_DIR.clone(), zoom: coverPx / (SLEEVE * DS) / (h / FRUSTUM) };
+    }
     if (name === "behind") return { target: room.target, dir: room.dir, zoom: room.zoom * 1.45 };   // fills the screen behind the sleeve
     const close = closeView(name);
     if (!close) return room;
@@ -1173,6 +1184,7 @@ export function createScene(container) {
   // screen axes for this camera angle, then centre on them and zoom to fit.
   const ROOM_DIR = V(1, 0.84, 1).normalize();
   const DECK_DIR = V(1, Math.SQRT2, 1).normalize();   // 45° down, 45° round: the record player from above
+  const FRONT_DIR = V(0, Math.tan(THREE.MathUtils.degToRad(22)), 1).normalize();   // straight in front of the console, 22° down: table height
   const corners = [];
   for (const x of [X0 - ROOM.wall, -X0]) for (const y of [-ROOM.slab, ROOM.h]) for (const z of [Z0 - ROOM.wall, -Z0]) corners.push(V(x, y, z));
   function roomView() {
@@ -1257,7 +1269,8 @@ export function createScene(container) {
   scene.add(sleeve);
   const peek = new THREE.Group();          // holds the record when it peeks out of the sleeve
   sleeve.add(peek);
-  let cardRect = { x: 0, y: 0, size: 420 };   // where the HTML card sits, in CSS px (set by the page)
+  let cardRect = { x: 0, y: 0, size: 420, w: 420, h: 420 };   // where the HTML card sits, in CSS px
+  let onStand = false;                         // the sleeve is on its "now playing" stand beside the record player
   const card = { parked: false, flip: 0 }; // flip 0: front faces you; PI: back faces you
   let peeking = false, played = false;
   const park = { p: V(), q: new THREE.Quaternion(), s: 1 };
@@ -1317,12 +1330,13 @@ export function createScene(container) {
     sleeve.scale.setScalar(1);
     sleeve.visible = true;
     card.flip = 0;
-    await goTo("pick", 3.2);
+    onStand = false;
+    goTo("close", 5.0);                    // one continuous push-in, no stops, while the sleeve comes off the shelf
+    await wait(0.9);
     const out = best.pos.clone().add(V(0.42, 0.02, 0));
     await tween(1.1, (t) => sleeve.position.lerpVectors(best.pos, out, t), easeOut);
-    goTo("room", 3.2);
     dim(true);
-    await flyToPark({ p: out, q: q0, s: 1 }, 2.4);
+    await flyToPark({ p: out, q: q0, s: 1 }, 3.0);
   }
   // ...and while Spotify answers, its record peeks out and turns.
   function peekRecord(on) {
@@ -1339,6 +1353,7 @@ export function createScene(container) {
     return tween(0.7, (t) => { peek.position.x = x0 * (1 - t); }).then(() => { peeking = false; record.visible = false; });
   }
   function flipCard(side) {                // turn the parked sleeve over: "front" or "back"
+    if (onStand) return Promise.resolve();   // on its stand the page just prints the other side
     const f0 = card.flip, f1 = side === "back" ? Math.PI : 0;
     return tween(1.0, (t) => { card.flip = f0 + (f1 - f0) * t; });
   }
@@ -1352,11 +1367,29 @@ export function createScene(container) {
   // after the search: the sleeve comes off the stand and shows its back (the shows) or its front again
   // (the back keeps the camera over the turntable, so the stickers stay in view)
   async function sleeveToCard(side = "back") {
+    if (onStand) {                         // the cover stays on its stand: the page prints on it
+      if (current !== "deck") await goTo("deck", 2.4);
+      coverOnStand();
+      return;
+    }
     const from = pose();
     card.flip = side === "back" ? Math.PI : 0;
-    if (side !== "back") goTo("room", 2.6);
+    goTo("close", 2.4);
     dim(true);
-    await flyToPark(from, 2.2);
+    await flyToPark(from, 2.4);
+  }
+  // Lay the card exactly over the cover on its stand, as the camera sees it now.
+  function coverOnStand() {
+    camera.updateMatrixWorld();
+    sleeve.updateMatrixWorld();
+    const w = container.clientWidth || 1, h = container.clientHeight || 1, half = SLEEVE / 2;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const v = sleeve.localToWorld(V(cx * half, cy * half, 0.003)).project(camera);
+      const px = ((v.x + 1) / 2) * w, py = ((1 - v.y) / 2) * h;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    Object.assign(cardRect, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 });
   }
 
   // --- Step 5: the sleeve carries its record to the turntable ------------------------------------
@@ -1371,8 +1404,9 @@ export function createScene(container) {
     const from = pose();
     card.parked = false;
     dim(false);
+    if (played && onStand) { goTo("deck", 1.2); targetSpin = SPIN; return; }   // already there
     if (played) {                          // the record is already spinning: just put the sleeve back
-      goTo("top", 2.6);
+      goTo("deck", 2.6);
       const to = standPose();
       await tween(1.8, (t) => {
         sleeve.position.lerpVectors(from.p, to.p, t);
@@ -1385,7 +1419,7 @@ export function createScene(container) {
     played = true;
     const sq = stationQ();
     const front = V(0, 0, 1).applyQuaternion(sq);
-    goTo("top", 2.8);
+    goTo("deck", 2.8);
     // B: carry it over the turntable and lay it flat
     const deckPos = worldOf(deck.group, V(PLATTER.x, DECK_TOP, 0));
     const above = deckPos.clone().add(V(0, 0.42, 0));
@@ -1415,6 +1449,7 @@ export function createScene(container) {
       record.position.lerpVectors(recFrom, onPlatter, t);
       record.position.y += Math.sin(t * Math.PI) * 0.05;
     });
+    onStand = true;
     deck.platter.attach(record);
     record.position.set(0, 0.0285, 0);
     record.rotation.set(0, 0, 0);
@@ -1465,11 +1500,11 @@ export function createScene(container) {
       n.rotation.z = 0.62 - level * beat * 1.0;
     });
 
-    const strength = current === "room" ? 1 : 0.35;   // close-ups only lean a little
+    const strength = current === "room" ? 1 : 0;      // zoomed in: the room holds still under the card
     const k = Math.min(1, dt * 3.5);
     turn.yaw += ((pointer.inside ? -pointer.x * YAW * strength : 0) - turn.yaw) * k;
     turn.pitch += ((pointer.inside ? pointer.y * PITCH * strength : 0) - turn.pitch) * k;
-    dirNow.copy(view.dir).applyAxisAngle(yAxis, turn.yaw + Math.sin(time * 0.25) * 0.012);
+    dirNow.copy(view.dir).applyAxisAngle(yAxis, turn.yaw + Math.sin(time * 0.25) * 0.012 * strength);   // slow idle drift, start screen only
     dirNow.y += turn.pitch;
     dirNow.normalize();
     camera.zoom = view.zoom;
@@ -1493,7 +1528,8 @@ export function createScene(container) {
     dropSleeve,
     sleeveToCard,
     playRecord,
-    setCard: (r) => { cardRect = { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width }; },
+    setCard: (r) => { cardRect = { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, w: r.width, h: r.height }; },
+    cardBox: () => ({ ...cardRect }),      // where (and how big) the page should lay the HTML card
     art: { front: sleeveArt("front").toDataURL(), back: sleeveArt("back").toDataURL() },
     addStickers,
     clearStickers,

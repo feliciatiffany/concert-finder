@@ -26,16 +26,18 @@
 
   <!-- 1: connect, in the left column -->
   <section class="intro" data-step="connect" hidden aria-live="polite">
-    <h1 class="title">Where your music takes you</h1>
-    <!-- a record: it turns while you hover, and the ring round it fills in 5 seconds, then it connects -->
+    <div class="intro-inner">
+    <h1 class="title">Where your music <br>takes you</h1>
+    <!-- a record: it turns while you hover, and the ring round it fills in 3 seconds, then it connects -->
     <a class="spin-connect" href="/login" id="connect">
       <span class="disc-wrap" aria-hidden="true">
         <svg class="ring" viewBox="0 0 160 160"><circle class="track" cx="80" cy="80" r="77"/><circle class="fill" cx="80" cy="80" r="77" pathLength="100"/></svg>
-        <span class="disc"><svg viewBox="0 0 168 168"><path d="M120 112c-1.6 2.6-5 3.4-7.6 1.8-20.8-12.7-47-15.6-77.8-8.6-3 .7-5.9-1.2-6.6-4.1-.7-3 1.2-5.9 4.1-6.6 33.8-7.7 62.7-4.4 86 9.9 2.6 1.6 3.5 5 1.9 7.6zm10.4-23.1c-2 3.3-6.3 4.3-9.6 2.3-23.8-14.6-60.1-18.9-88.2-10.3-3.7 1.1-7.6-1-8.7-4.6-1.1-3.7 1-7.6 4.7-8.7 32.2-9.8 72.2-5 99.6 11.8 3.2 2 4.3 6.3 2.2 9.5zm.9-24c-28.5-16.9-75.6-18.5-102.8-10.2-4.4 1.3-9-1.1-10.3-5.5s1.1-9 5.5-10.4c31.3-9.5 83.3-7.6 116.2 11.9 3.9 2.3 5.2 7.4 2.9 11.3-2.3 3.9-7.4 5.2-11.5 2.9z" fill="#0b0605"/></svg></span>
+        <span class="disc"><img src="{{ url_for('static', filename='img/spotify.png') }}" alt=""></span>
       </span>
       <span class="word">Connect Spotify<span class="dots"></span></span>
     </a>
     <p class="error" id="connect-error" hidden></p>
+    </div>
   </section>
 
   <!-- 2 (loading) and 4 (searching) have no words: the room does the waiting. -->
@@ -44,7 +46,6 @@
   <div class="card" id="card">
     <!-- 3: front cover -->
     <section class="face" data-step="zip" hidden aria-live="polite">
-      <p class="side">Side A</p>
       <h1>Where are you tonight?</h1>
       <form id="zip-form" autocomplete="off">
         <input id="zip" inputmode="numeric" placeholder="Zip code" maxlength="10" aria-label="Zip code">
@@ -60,7 +61,6 @@
     </section>
     <!-- 5: back cover, the shows listed like a tracklist -->
     <section class="face" data-step="results" hidden aria-live="polite">
-      <p class="side">Side B</p>
       <h1 id="results-title"></h1>
       <ol class="shows" id="shows"></ol>
       <button class="aside" type="button" id="again">Search again</button>

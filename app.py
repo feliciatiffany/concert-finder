@@ -8,6 +8,7 @@ import os
 import secrets
 import time
 
+import requests
 from dotenv import load_dotenv
 from flask import (Flask, Response, jsonify, redirect, render_template, request, session,
                    stream_with_context, url_for)
@@ -59,13 +60,22 @@ def sticker_gallery():
 
 # --- Spotify login -----------------------------------------------------------
 
+def spotify_reachable():
+    """One quick try (no retries): some networks block Spotify, and then the login page would hang."""
+    try:
+        requests.head("https://accounts.spotify.com/", timeout=4)
+        return True
+    except requests.RequestException:
+        return False
+
+
 @app.route("/login")
 def login():
     # Spotify sends you back to 127.0.0.1, so start there too (cookies are per host).
     if request.host.startswith("localhost"):
         return redirect(request.url.replace("localhost", "127.0.0.1", 1))
-    if not (SPOTIFY_ID and SPOTIFY_SECRET):
-        return redirect(url_for("home", error="no-spotify-keys"))
+    if not (SPOTIFY_ID and SPOTIFY_SECRET) or not spotify_reachable():
+        return redirect(url_for("start_demo"))   # no Spotify here: show an example account instead
     session["oauth_state"] = secrets.token_urlsafe(16)
     return redirect(spotify.authorize_url(SPOTIFY_ID, REDIRECT_URI, session["oauth_state"]))
 
@@ -155,6 +165,12 @@ def api_search():
     radius = int(request.args.get("radius", 25))
     is_demo = bool(session.get("demo"))
     artists = ARTISTS.get(session.get("uid")) or (demo.artists() if is_demo else [])
+    if not artists and session.get("token"):
+        # On a host like Vercel each request may run on a fresh server without the cache: ask Spotify again.
+        try:
+            artists = spotify.fetch_top_artists(session["token"])
+        except (spotify.SpotifyAuthError, NetworkError):
+            artists = []
 
     def run():
         if not artists:

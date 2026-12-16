@@ -1,0 +1,7 @@
+# never upload local secrets or local-only files
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+tests/
+.DS_Store

@@ -4,15 +4,13 @@
 
 A Python + Flask final project that turns the course's ideas (automata, universal machines,
 recursion, ELIZA, the Chinese Room, Markov chains, algorithmic bias) into working parts of a real app.
-The full lesson-to-code map is in **[PLAN.md](PLAN.md)**.
 
 ## Features
 
 - **Spotify login** → reads your top 50 artists and top tracks
 - **Location** by zip (validated by a finite automaton you can watch change state as you type) or GPS
-- **Concert search** via Ticketmaster, within 10–100 miles
+- **Concert search** via SeatGeek, within 10–100 miles
 - **Transparent ranking**: a visible formula + hand-written recursive merge sort, with *"Why am I seeing this?"* on every show
-- **Love vs. distance chart** (matplotlib)
 - **Markov tagline** generated from your track titles
 - **ELIZA-style concert buddy** — "when is Mitski playing?"
 - **Bias panel** listing what the model gets wrong and which artists it couldn't find
@@ -38,7 +36,7 @@ which of your top artists are playing nearby (from SeatGeek), best match first, 
    - Under **User Management**, add the email of your Spotify account.
 2. **SeatGeek** — sign in at https://seatgeek.com → go to https://seatgeek.com/account/develop →
    **Create an App** → copy the **Client ID** into `.env` as `SEATGEEK_CLIENT_ID`.
-   (Ticketmaster's developer sign-up is for businesses only, so the terminal version uses SeatGeek.)
+   (Ticketmaster's developer sign-up is for businesses only, so Encore uses SeatGeek.)
 
 ## Run the web version
 
@@ -49,7 +47,8 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://127.0.0.1:5173** and click **Try the demo**.
+Open **http://127.0.0.1:5173** and click **Connect Spotify**. If Spotify can't be reached (or its keys aren't in `.env`),
+you get an example account instead, so the whole flow still works.
 
 ### Use your real Spotify
 
@@ -57,8 +56,20 @@ Open **http://127.0.0.1:5173** and click **Try the demo**.
 2. [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) → **Create app** → add Redirect URI
    `http://127.0.0.1:5173/callback` → paste Client ID + Secret into `.env`.
    (Apps in development mode only work for accounts you add under **User Management**.)
-3. [Ticketmaster Developer](https://developer.ticketmaster.com) → **My Apps** → paste the Consumer Key as `TICKETMASTER_API_KEY`.
+3. Add your SeatGeek Client ID as `SEATGEEK_CLIENT_ID` (see **Get your keys** above).
 4. Restart `python app.py` and click **Connect Spotify**.
+
+## Deploy to Vercel
+
+Vercel runs `app.py` as a Flask app (no config needed; `.vercelignore` keeps `.env` out).
+
+1. On https://vercel.com/new import the GitHub repo, or run `npx vercel` in this folder.
+2. In the project's **Settings → Environment Variables** add `FLASK_SECRET_KEY` (any long random string; without
+   it logins don't survive between requests), plus `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`,
+   `SEATGEEK_CLIENT_ID`, and `SPOTIFY_REDIRECT_URI=https://<your-app>.vercel.app/callback`.
+3. Add that same callback address in the Spotify dashboard under **Redirect URIs**, then redeploy.
+
+Without the Spotify keys the site still works with the example account.
 
 ## Tests
 
@@ -73,10 +84,10 @@ app.py                  Flask routes, driven by the APP_FLOW state machine
 encore/automata.py      zip DFA, app state machine, universal run_machine()
 encore/ranking.py       normalize (Chinese Room), scoring, recursive merge_sort
 encore/spotify.py       OAuth + recursive pagination
-encore/concerts.py      Ticketmaster search, zip geocoding
+encore/concerts.py      zip geocoding
+encore/seatgeek.py      SeatGeek concert search
 encore/markov.py        Markov chain taglines
 encore/eliza.py         pattern-matching chatbot
-encore/chart.py         matplotlib scatter plot
 encore/demo.py          offline sample data
 tests/                  pytest suite
 ```

@@ -1,6 +1,6 @@
 """Find concerts near you with the SeatGeek API (https://platform.seatgeek.com).
 
-Same idea as concerts.py: every event becomes a plain dictionary, so the
+Every event becomes a plain dictionary, so the
 ranking code never needs to know SeatGeek's JSON shape.
 """
 
