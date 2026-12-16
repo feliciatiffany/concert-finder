@@ -50,8 +50,19 @@ SHOWS = [
 ]
 
 
+GENRES = {
+    "Mitski": ["indie rock", "art pop"], "Phoebe Bridgers": ["indie folk"],
+    "Japanese Breakfast": ["indie pop"], "Bon Iver": ["folk", "chamber pop"],
+    "Clairo": ["bedroom pop"], "The National": ["indie rock"], "Beyoncé": ["r&b", "pop"],
+    "Fleet Foxes": ["folk"], "Big Thief": ["indie folk"], "Caroline Polachek": ["art pop"],
+    "Frank Ocean": ["r&b", "soul"], "Weyes Blood": ["chamber pop"], "MØ": ["electropop"],
+    "Bartees Strange": ["indie rock"], "Alvvays": ["dream pop"],
+}
+
+
 def artists():
-    return [{"name": name, "rank": i, "image": None} for i, name in enumerate(ARTISTS)]
+    return [{"name": name, "rank": i, "image": None, "genres": GENRES.get(name, [])}
+            for i, name in enumerate(ARTISTS)]
 
 
 def events(lat, lon, radius_miles):
@@ -71,6 +82,7 @@ def events(lat, lon, radius_miles):
             "city": "New York area",
             "distance_miles": distance,
             "url": None,
+            "genres": GENRES.get(artist, []),
         })
     found = {e["artist"] for e in result}
     not_found = [name for name in ARTISTS if name not in found]

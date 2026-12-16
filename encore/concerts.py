@@ -6,7 +6,7 @@ never needs to know Ticketmaster's nested JSON shape.
 
 import time
 
-import requests
+from .net import http as requests   # a requests session that retries dropped connections
 
 from .ranking import haversine_miles, normalize
 

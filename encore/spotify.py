@@ -7,7 +7,7 @@ calling itself until there is no next page (the base case).
 import base64
 from urllib.parse import urlencode
 
-import requests
+from .net import http as requests   # a requests session that retries dropped connections
 
 AUTH_URL = "https://accounts.spotify.com/authorize"
 TOKEN_URL = "https://accounts.spotify.com/api/token"
@@ -64,6 +64,7 @@ def fetch_top_artists(token, time_range="medium_term"):
             "name": item["name"],
             "rank": rank,
             "image": images[-1]["url"] if images else None,
+            "genres": item.get("genres") or [],   # may be empty for new Spotify apps
         })
     return artists
 

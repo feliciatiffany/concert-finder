@@ -1,0 +1,164 @@
+/* Shōwa-retro listening room.
+   The words live in the left column, the room in its box on the right. Every question after
+   the first is printed on a record sleeve that comes off the shelf: the 3D sleeve floats over
+   to the left column, and the HTML .card (same picture, same size, same place) fades in over it. */
+:root {
+  --night: #1b0d09;      /* room ground: dark bengara brown */
+  --paper: #efe4cc;      /* washi */
+  --ink: #24170f;        /* sumi */
+  --muted: #a8917f;
+  --ink-muted: #6e5a49;
+  --rule: rgba(239, 228, 204, 0.2);
+  --ink-rule: rgba(36, 23, 15, 0.22);
+  --shu: #c63a21;        /* vermilion */
+  --serif: "Brygada 1918", Georgia, serif;
+
+  /* spacing scale (4px base, same steps as Tailwind/shadcn) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s10: 40px; --s16: 64px;
+  --col: max(400px, 100vw * 5 / 12);             /* the words' column on the start screen */
+  --card: min(64vh, var(--col) - 72px, 520px);   /* the sleeve's size on screen */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; color: var(--paper); font: 16px/1.5 var(--serif); overflow: hidden; background: var(--night); }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+
+/* grain over everything, so it reads as printed rather than rendered */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0.12; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* the box the whole room is fitted into: the right column */
+#frame { position: fixed; top: var(--s16); bottom: var(--s16); left: calc(var(--col) + var(--s10)); right: calc(var(--s16) + var(--s6)); pointer-events: none; }
+
+.brand { position: fixed; top: var(--s8); left: var(--s10); z-index: 4; }
+.quiet { color: var(--muted); font: italic 14px var(--serif); text-decoration: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* --- 1: the opening words, in the left column ------------------------------------------- */
+.intro {
+  position: fixed; top: 0; bottom: 0; left: 0; width: var(--col); z-index: 3;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 0 max(var(--s6), (var(--col) - 380px) / 2);
+  animation: rise 0.8s cubic-bezier(.2, .8, .2, 1) both;
+}
+h1 { font: 500 32px/1.1 var(--serif); letter-spacing: -0.01em; margin: 0 0 var(--s6); text-wrap: balance; }
+h1.title { font-size: clamp(40px, 3.6vw, 58px); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: var(--s8); }
+.error { color: #e8664c; font: italic 15px/1.45 var(--serif); margin: var(--s4) 0 0; }
+
+/* --- the sleeve card --------------------------------------------------------------------- */
+.card {
+  position: fixed; left: calc(var(--col) / 2); top: 50%; z-index: 3; width: var(--card); height: var(--card);
+  transform: translate(-50%, -50%);
+  background: var(--paper) center / cover no-repeat;   /* the sleeve art, set from the scene */
+  color: var(--ink); font-size: calc(var(--card) / 26);
+  padding: calc(var(--card) * 0.11);
+  opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+}
+.card.on { opacity: 1; pointer-events: auto; }
+.face { height: 100%; display: flex; flex-direction: column; animation: rise 0.6s 0.15s cubic-bezier(.2, .8, .2, 1) both; }
+.card h1 { font-size: 1.75em; margin-bottom: 0.9em; }
+.side { margin: 0 0 0.7em; font: 600 0.55em/1 var(--serif); letter-spacing: 0.3em; text-transform: uppercase; color: var(--shu); }
+.card .aside { color: var(--ink-muted); text-decoration-color: var(--ink-rule); }
+.card .error { color: var(--shu); }
+.card .ticket:focus-visible { outline-color: var(--ink); }
+
+/* Buttons are vermilion admission tickets: notched ends, a punched stub.
+   They don't change on hover; only the Spotify CD spins. */
+.ticket {
+  --notch: 8px;
+  display: inline-flex; align-items: stretch; height: 60px; padding: 0; border: 0; cursor: pointer;
+  background: var(--shu); color: var(--paper); text-decoration: none; font: 500 19px/1 var(--serif); text-align: left;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle var(--notch) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.ticket:active { transform: translateY(1px); }
+.ticket:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+.ticket .stub {
+  width: 66px; display: grid; place-items: center; flex: none;
+  background-image: radial-gradient(circle, var(--paper) 1.3px, transparent 1.6px);   /* perforation */
+  background-size: 4px 7px; background-repeat: repeat-y; background-position: right top;
+}
+.ticket .label { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 30px 0 18px; white-space: nowrap; }
+.ticket .label small { font: 600 10px/1 var(--serif); letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.85; }
+.card .ticket { height: 54px; font-size: 17px; }
+
+/* Connect: a record. Hover and it turns; keep the cursor on it and the ring round it fills
+   in 5 seconds while "..." types, then it connects. A click connects straight away. */
+.spin-connect { display: inline-flex; flex-direction: column; align-items: center; gap: var(--s4); color: var(--paper); text-decoration: none; }
+.spin-connect:focus-visible { outline: none; }
+.spin-connect:focus-visible .disc-wrap { outline: 2px solid var(--paper); outline-offset: 6px; border-radius: 50%; }
+.disc-wrap { position: relative; width: 156px; height: 156px; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
+.ring .track { stroke: rgba(239, 228, 204, 0.16); }
+.ring .fill { stroke: var(--shu); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.4s ease; }
+.charging .ring .fill { stroke-dashoffset: 0; transition: stroke-dashoffset 5s linear; }
+.disc {
+  width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background:
+    radial-gradient(circle, #0b0605 0 2.5%, transparent 3%),
+    radial-gradient(circle, #1ed760 0 30%, #0b0605 30.5% 33%, transparent 33.5%),
+    repeating-radial-gradient(circle, #15100e 0 1.4px, #231a17 1.4px 2.6px);
+  box-shadow: inset 0 0 0 1px #2e2420;
+}
+.disc svg { width: 24%; height: 24%; position: relative; top: -13%; }
+.spin-connect:hover .disc, .spin-connect:focus-visible .disc, .charging .disc { animation: spin 1.8s linear infinite; }
+.spin-connect .word { font: 500 20px/1 var(--serif); padding-left: 0.9em; white-space: nowrap; }
+.spin-connect .dots { display: inline-block; width: 0.9em; text-align: left; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* a little record on the "Find shows" stub */
+.vinyl { width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 5%, var(--paper) 6% 30%, transparent 31%), repeating-radial-gradient(circle, #1a1311 0 1.2px, #2a211d 1.2px 2.2px); }
+
+/* secondary actions: plain italic, underlined, no hover */
+.aside { font: italic 15px var(--serif); color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rule); align-self: flex-start; }
+
+.row { display: flex; gap: var(--s6); flex-wrap: wrap; align-items: center; margin-top: 1.3em; }
+
+/* zip, written on the sleeve */
+input {
+  width: 100%; padding: 0.3em 0; font: 1.4em var(--serif); letter-spacing: 0.04em; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 1px solid var(--ink-rule); border-radius: 0; outline: none;
+}
+input::placeholder { color: rgba(36, 23, 15, 0.32); }
+input:focus { border-color: var(--shu); }
+
+/* results: the back of the sleeve, the shows as a tracklist */
+.shows { list-style: none; padding: 0; margin: 0 0 1em; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; counter-reset: track; }
+.shows li { animation: rise .45s both; padding: 0.5em 0 0.5em 2em; border-top: 1px dotted var(--ink-rule); position: relative; counter-increment: track; }
+.shows li::before { content: "A" counter(track); position: absolute; left: 0; top: 0.75em; font: 600 0.6em/1 var(--serif); letter-spacing: 0.1em; color: var(--shu); }
+.shows li.empty::before { content: none; }
+.shows li:last-child { border-bottom: 1px dotted var(--ink-rule); }
+.show { display: block; text-decoration: none; }
+.show .name { font: 500 1em/1.25 var(--serif); }
+.show .name i { font: normal 0.75em var(--serif); color: var(--shu); margin-left: var(--s2); }
+.show .meta { display: block; margin-top: 2px; font: italic 0.72em/1.5 var(--serif); color: var(--ink-muted); }
+.empty { color: var(--ink-muted); font-style: italic; padding-left: 0 !important; }
+
+/* --- narrow screens ------------------------------------------------------------------------ */
+/* narrower windows (like the app's side pane): keep words left and room right, just tighter */
+@media (max-width: 1100px) {
+  :root { --col: max(320px, 44vw); --card: min(64vh, var(--col) - 48px, 440px); }
+  #frame { left: calc(var(--col) + var(--s4)); right: var(--s6); }
+  h1.title { font-size: clamp(32px, 4.4vw, 44px); }
+}
+
+/* phones only: room on top, words and sleeve underneath */
+@media (max-width: 600px) {
+  :root { --card: min(88vw, 46vh); }
+  #frame { left: var(--s6); right: var(--s6); top: var(--s16); bottom: calc(var(--card) + var(--s10)); }
+  .card { left: 50%; top: auto; bottom: var(--s6); transform: translateX(-50%); }
+  .intro { top: auto; bottom: var(--s10); right: 0; width: auto; align-items: center; text-align: center; padding: 0 var(--s6); }
+  h1.title { font-size: 34px; margin-bottom: var(--s6); }
+  .card { font-size: calc(var(--card) / 22); }
+  .card .ticket { height: 50px; font-size: 16px; }
+}

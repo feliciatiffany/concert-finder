@@ -6,7 +6,7 @@ ranking code never needs to know SeatGeek's JSON shape.
 
 import time
 
-import requests
+from .net import http as requests   # a requests session that retries dropped connections
 
 from .ranking import haversine_miles, normalize
 
@@ -15,9 +15,11 @@ EVENTS_URL = "https://api.seatgeek.com/2/events"
 
 def _to_event(raw, artist_name, lat, lon):
     """Flatten one SeatGeek event into our dict, or None if it isn't a match."""
-    performers = [normalize(p.get("name", "")) for p in raw.get("performers", [])]
-    if normalize(artist_name) not in performers:
+    target = normalize(artist_name)
+    match = next((p for p in raw.get("performers", []) if normalize(p.get("name", "")) == target), None)
+    if match is None:
         return None   # the text search is fuzzy; keep only exact name matches
+    genres = [g.get("name", "") for g in (match.get("genres") or []) if g.get("name")]
     venue = raw.get("venue") or {}
     location = venue.get("location") or {}
     when = raw.get("datetime_local") or ""
@@ -32,6 +34,7 @@ def _to_event(raw, artist_name, lat, lon):
         "city": venue.get("city", ""),
         "distance_miles": haversine_miles(lat, lon, float(location["lat"]), float(location["lon"])),
         "url": raw.get("url"),
+        "genres": genres,
     }
 
 
