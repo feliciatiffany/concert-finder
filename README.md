@@ -1,4 +1,6 @@
-# Encore 🎟️
+# Concert is like a record room
+
+My vinyl collection is like all the memories I have from concerts, and the DJ or artist is the record player. Every concert I go to moves a record closer to the player because I play it more often, so a record room is maybe what my concert memories look like.
 
 Connect your Spotify and see which of your artists are playing near you.
 
