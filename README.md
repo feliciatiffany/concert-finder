@@ -1,45 +1,36 @@
 # Encore 🎟️
 
-**Connect your Spotify, see which of your artists are playing near you — and why the app ranked them that way.**
+Connect your Spotify and see which of your artists are playing near you.
 
-A Python + Flask final project that turns the course's ideas (automata, universal machines,
-recursion, ELIZA, the Chinese Room, Markov chains, algorithmic bias) into working parts of a real app.
-My reflection on computation and intelligence is in **[REFLECTION.md](REFLECTION.md)**.
+A final project for my machine intelligence class, built in Python with Flask and a 3D record room in the browser.
 
-## Features
+## Reflection
 
-- **Spotify login** → reads your top 50 artists and top tracks
-- **Location** by zip (validated by a finite automaton you can watch change state as you type) or GPS
-- **Concert search** via SeatGeek, within 10–100 miles
-- **Transparent ranking**: a visible formula + hand-written recursive merge sort, with *"Why am I seeing this?"* on every show
-- **Markov tagline** generated from your track titles
-- **ELIZA-style concert buddy** — "when is Mitski playing?"
-- **Bias panel** listing what the model gets wrong and which artists it couldn't find
-- **Demo mode** — runs with no API keys (great for presenting)
+**Did building these simple systems change your thinking about the relationship between computation and intelligence?**
 
-## Simple terminal version
+I tried to build the backend in Python using the things we learned in class. The zip code is checked by a finite automaton, one small universal machine runs both that check and the app's steps, the shows are sorted with a recursive merge sort, and the ranking is a weighted score I wrote out in the open after reading O'Neil, so you can see why each show lands where it does. For the frontend I wanted it to be actually usable, so I designed it the way I wanted it to look: a small record room where your record goes on the turntable while it searches. I got help from AI, and computation is something it's really good at. Honestly, I can't beat it there. The hard part was teaching it how to make the experience feel close, and how to show the way I love concerts and the way I see them. That part is hard to explain in a computational way, so I could only build it myself, part by part. Even in the computation part, it needed me to explain each step and how I wanted it to be. Building this made me think a machine can follow every rule perfectly, but the reason behind the rules still has to come from someone who cares, a bit like the Chinese Room.
 
-```bash
-python cli.py
-```
+## How it works
 
-It opens Spotify login in your browser, asks for your zip code and how many miles, then prints
-which of your top artists are playing nearby (from SeatGeek), best match first, with ticket links.
+1. Connect Spotify. The app reads your top artists.
+2. Type your zip code.
+3. A record goes on the turntable while it searches SeatGeek for your artists' shows nearby.
+4. The shows appear on the record sleeve, and a sticker for each artist lands on the record player.
 
-**How it works, step by step:** see [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+## What I used from class
 
-### Get your keys
+| Class idea | Where it is |
+| --- | --- |
+| Finite automata | the zip code check (`encore/automata.py`) |
+| Universal machine | one `run_machine()` runs the zip check and the app's steps |
+| Lists, loops, dictionaries, functions | everywhere, mainly `encore/ranking.py` |
+| Recursion | merge sort for the shows, and reading Spotify page by page |
+| The Chinese Room | matching artist names by symbols, without knowing who they are |
+| Markov chains | a tagline maker from song titles (`encore/markov.py`, tested, not in the page yet) |
+| ELIZA | a small pattern-matching chatbot (`encore/eliza.py`, tested, not in the page yet) |
+| Algorithms and bias | the ranking weights are written out, so you can see the choices |
 
-1. **Spotify** — go to https://developer.spotify.com/dashboard → **Create app**.
-   - Redirect URI: `http://127.0.0.1:5173/callback`
-   - Tick **Web API**, save.
-   - Open **Settings** → copy **Client ID** and **Client secret** into `.env`.
-   - Under **User Management**, add the email of your Spotify account.
-2. **SeatGeek** — sign in at https://seatgeek.com → go to https://seatgeek.com/account/develop →
-   **Create an App** → copy the **Client ID** into `.env` as `SEATGEEK_CLIENT_ID`.
-   (Ticketmaster's developer sign-up is for businesses only, so Encore uses SeatGeek.)
-
-## Run the web version
+## Run it
 
 ```bash
 python3 -m venv .venv
@@ -48,47 +39,6 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://127.0.0.1:5173** and click **Connect Spotify**. If Spotify can't be reached (or its keys aren't in `.env`),
-you get an example account instead, so the whole flow still works.
+Open http://127.0.0.1:5173. Without Spotify keys it uses an example account, so the whole flow still works. To use your own, copy `.env.example` to `.env` and add your Spotify and SeatGeek keys. [HOW_IT_WORKS.md](HOW_IT_WORKS.md) has the step-by-step.
 
-### Use your real Spotify
-
-1. Copy `.env.example` to `.env`.
-2. [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) → **Create app** → add Redirect URI
-   `http://127.0.0.1:5173/callback` → paste Client ID + Secret into `.env`.
-   (Apps in development mode only work for accounts you add under **User Management**.)
-3. Add your SeatGeek Client ID as `SEATGEEK_CLIENT_ID` (see **Get your keys** above).
-4. Restart `python app.py` and click **Connect Spotify**.
-
-## Deploy to Vercel
-
-Vercel runs `app.py` as a Flask app (no config needed; `.vercelignore` keeps `.env` out).
-
-1. On https://vercel.com/new import the GitHub repo, or run `npx vercel` in this folder.
-2. In the project's **Settings → Environment Variables** add `FLASK_SECRET_KEY` (any long random string; without
-   it logins don't survive between requests), plus `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`,
-   `SEATGEEK_CLIENT_ID`, and `SPOTIFY_REDIRECT_URI=https://<your-app>.vercel.app/callback`.
-3. Add that same callback address in the Spotify dashboard under **Redirect URIs**, then redeploy.
-
-Without the Spotify keys the site still works with the example account.
-
-## Tests
-
-```bash
-pytest
-```
-
-## Project layout
-
-```
-app.py                  Flask routes, driven by the APP_FLOW state machine
-encore/automata.py      zip DFA, app state machine, universal run_machine()
-encore/ranking.py       normalize (Chinese Room), scoring, recursive merge_sort
-encore/spotify.py       OAuth + recursive pagination
-encore/concerts.py      zip geocoding
-encore/seatgeek.py      SeatGeek concert search
-encore/markov.py        Markov chain taglines
-encore/eliza.py         pattern-matching chatbot
-encore/demo.py          offline sample data
-tests/                  pytest suite
-```
+There is also a terminal version: `python cli.py`.
