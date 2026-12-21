@@ -4,6 +4,7 @@
 
 A Python + Flask final project that turns the course's ideas (automata, universal machines,
 recursion, ELIZA, the Chinese Room, Markov chains, algorithmic bias) into working parts of a real app.
+My reflection on computation and intelligence is in **[REFLECTION.md](REFLECTION.md)**.
 
 ## Features
 
