@@ -1,6 +1,6 @@
 # Concert is like a record room
 
-My vinyl collection is like all the memories I have from concerts, and the DJ or artist is the record player. Every concert I go to moves a record closer to the player because I play it more often, so a record room is maybe what my concert memories look like.
+My vinyl collection is all the memories I have from concerts. Each record is one night: the crowd, the song everyone sang back, the walk home with my ears still ringing. The DJ or the artist is the record player, the thing that makes a memory play again. Every time I finish a concert, that record moves a little closer to the player because I keep playing it, and the ones I love most never really go back on the shelf. So maybe a record room is what my memory of concerts looks like: a wall of nights I've kept, and one turntable waiting for the next one.
 
 Connect your Spotify and see which of your artists are playing near you.
 
