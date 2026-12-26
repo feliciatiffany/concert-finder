@@ -1,0 +1,239 @@
+{
+ "home": {
+  "lat": 40.7355,
+  "lon": -73.9946,
+  "label": "New York, NY (demo)"
+ },
+ "artists": [
+  {
+   "name": "Mitski",
+   "rank": 0,
+   "image": null,
+   "genres": [
+    "indie rock",
+    "art pop"
+   ]
+  },
+  {
+   "name": "Phoebe Bridgers",
+   "rank": 1,
+   "image": null,
+   "genres": [
+    "indie folk"
+   ]
+  },
+  {
+   "name": "Japanese Breakfast",
+   "rank": 2,
+   "image": null,
+   "genres": [
+    "indie pop"
+   ]
+  },
+  {
+   "name": "Bon Iver",
+   "rank": 3,
+   "image": null,
+   "genres": [
+    "folk",
+    "chamber pop"
+   ]
+  },
+  {
+   "name": "Clairo",
+   "rank": 4,
+   "image": null,
+   "genres": [
+    "bedroom pop"
+   ]
+  },
+  {
+   "name": "The National",
+   "rank": 5,
+   "image": null,
+   "genres": [
+    "indie rock"
+   ]
+  },
+  {
+   "name": "Beyoncé",
+   "rank": 6,
+   "image": null,
+   "genres": [
+    "r&b",
+    "pop"
+   ]
+  },
+  {
+   "name": "Fleet Foxes",
+   "rank": 7,
+   "image": null,
+   "genres": [
+    "folk"
+   ]
+  },
+  {
+   "name": "Big Thief",
+   "rank": 8,
+   "image": null,
+   "genres": [
+    "indie folk"
+   ]
+  },
+  {
+   "name": "Caroline Polachek",
+   "rank": 9,
+   "image": null,
+   "genres": [
+    "art pop"
+   ]
+  },
+  {
+   "name": "Frank Ocean",
+   "rank": 10,
+   "image": null,
+   "genres": [
+    "r&b",
+    "soul"
+   ]
+  },
+  {
+   "name": "Weyes Blood",
+   "rank": 11,
+   "image": null,
+   "genres": [
+    "chamber pop"
+   ]
+  },
+  {
+   "name": "MØ",
+   "rank": 12,
+   "image": null,
+   "genres": [
+    "electropop"
+   ]
+  },
+  {
+   "name": "Bartees Strange",
+   "rank": 13,
+   "image": null,
+   "genres": [
+    "indie rock"
+   ]
+  },
+  {
+   "name": "Alvvays",
+   "rank": 14,
+   "image": null,
+   "genres": [
+    "dream pop"
+   ]
+  }
+ ],
+ "shows": [
+  {
+   "artist": "Mitski",
+   "venue": "Radio City Music Hall",
+   "distance_miles": 1.8573230284813547,
+   "url": null,
+   "genres": [
+    "indie rock",
+    "art pop"
+   ],
+   "days": 9
+  },
+  {
+   "artist": "Mitski",
+   "venue": "Radio City Music Hall",
+   "distance_miles": 1.8573230284813547,
+   "url": null,
+   "genres": [
+    "indie rock",
+    "art pop"
+   ],
+   "days": 10
+  },
+  {
+   "artist": "Japanese Breakfast",
+   "venue": "Brooklyn Steel",
+   "distance_miles": 3.133706280188933,
+   "url": null,
+   "genres": [
+    "indie pop"
+   ],
+   "days": 23
+  },
+  {
+   "artist": "Clairo",
+   "venue": "Brooklyn Paramount",
+   "distance_miles": 3.1728244014673135,
+   "url": null,
+   "genres": [
+    "bedroom pop"
+   ],
+   "days": 4
+  },
+  {
+   "artist": "Bon Iver",
+   "venue": "Forest Hills Stadium",
+   "distance_miles": 7.740764125610323,
+   "url": null,
+   "genres": [
+    "folk",
+    "chamber pop"
+   ],
+   "days": 61
+  },
+  {
+   "artist": "The National",
+   "venue": "Madison Square Garden",
+   "distance_miles": 1.0383134362680806,
+   "url": null,
+   "genres": [
+    "indie rock"
+   ],
+   "days": 140
+  },
+  {
+   "artist": "Big Thief",
+   "venue": "Webster Hall",
+   "distance_miles": 0.38899730815397165,
+   "url": null,
+   "genres": [
+    "indie folk"
+   ],
+   "days": 33
+  },
+  {
+   "artist": "Beyoncé",
+   "venue": "Prudential Center",
+   "distance_miles": 9.241771361048833,
+   "url": null,
+   "genres": [
+    "r&b",
+    "pop"
+   ],
+   "days": 95
+  },
+  {
+   "artist": "Weyes Blood",
+   "venue": "Bowery Ballroom",
+   "distance_miles": 1.0452111266676818,
+   "url": null,
+   "genres": [
+    "chamber pop"
+   ],
+   "days": 47
+  },
+  {
+   "artist": "MØ",
+   "venue": "Webster Hall",
+   "distance_miles": 0.38899730815397165,
+   "url": null,
+   "genres": [
+    "electropop"
+   ],
+   "days": 15
+  }
+ ]
+}
