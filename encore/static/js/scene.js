@@ -1166,6 +1166,10 @@ export function createScene(container) {
       const coverPx = Math.min(h * 0.62, w * 0.4);   // big enough to read the whole list printed on it
       return { target: platter.lerp(cover, 0.5), dir: FRONT_DIR.clone(), zoom: coverPx / (SLEEVE * DS) / (h / FRUSTUM) };
     }
+    if (name === "cover") {   // phones: the same angle, close on the cover so the shows are readable
+      const w = container.clientWidth || 1, h = container.clientHeight || 1;
+      return { target: stand.anchor.getWorldPosition(V()), dir: FRONT_DIR.clone(), zoom: (w * 0.88) / (SLEEVE * DS) / (h / FRUSTUM) };
+    }
     if (name === "behind") return { target: room.target, dir: room.dir, zoom: room.zoom * 1.45 };   // fills the screen behind the sleeve
     const close = closeView(name);
     if (!close) return room;
@@ -1368,7 +1372,9 @@ export function createScene(container) {
   // (the back keeps the camera over the turntable, so the stickers stay in view)
   async function sleeveToCard(side = "back") {
     if (onStand) {                         // the cover stays on its stand: the page prints on it
-      if (current !== "deck") await goTo("deck", 2.4);
+      const phone = container.clientWidth <= 600 && container.clientWidth < container.clientHeight;
+      const stop = phone ? "cover" : "deck";
+      if (current !== stop) await goTo(stop, phone ? 1.6 : 2.4);
       coverOnStand();
       return;
     }
