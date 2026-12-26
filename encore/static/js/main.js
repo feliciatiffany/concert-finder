@@ -87,7 +87,7 @@ async function start() {
     $("connect-error").textContent = errors[params.get("error")] || "Something went wrong.";
     $("connect-error").hidden = false;
   }
-  history.replaceState(null, "", "/");
+  history.replaceState(null, "", location.pathname);
 
   const session = await fetch("/api/session").then((r) => r.json());
   state.demo = session.demo;

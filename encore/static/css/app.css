@@ -172,3 +172,5 @@ body.stacked .spin-connect .word { font: 400 var(--start-text)/1.02 var(--serif)
 body.stacked .disc-wrap { width: clamp(72px, 6vw, 96px); height: clamp(72px, 6vw, 96px); }
 body.stacked .disc { width: 82%; height: 82%; }
 body.stacked .error { flex-basis: 100%; text-align: center; margin: 0; }
+.note { color: var(--muted); font: italic 14px/1.4 var(--serif); flex-basis: 100%; text-align: center; margin: 0; }   /* GitHub Pages copy only */
+.card .note { flex: none; color: var(--shu); font-size: 0.85em; text-align: left; margin: 0 0 0.5em; }

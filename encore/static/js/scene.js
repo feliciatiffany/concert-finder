@@ -723,7 +723,7 @@ export function createScene(container) {
   for (const rec of WALL_RECORDS) {
     const x = GAL.cx + GAL.cols[rec.col], y = GAL.rows[rec.row];
     const coverMat = std({ color: 0xe8e2dc, roughness: 0.7, envMapIntensity: 0.3 });
-    loader.load(`/static/covers/${rec.file}.jpg`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; coverMat.map = t; coverMat.needsUpdate = true; });
+    loader.load(new URL(`../covers/${rec.file}.jpg`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; coverMat.map = t; coverMat.needsUpdate = true; });
     const sleeve = box(GAL.size, GAL.size, 0.006, [M.paper, M.paper, M.paper, M.paper, coverMat, M.paper], x, y, Z0 + 0.03, gallery);
     sleeve.rotation.z = (rec.col - 1) * 0.004;
     for (const px of [-0.33, 0.33]) { const pin = cyl(0.008, 0.008, 0.012, M.brass, x + px * GAL.size, y + GAL.size / 2 - 0.02, Z0 + 0.036, gallery, 12); pin.rotation.x = Math.PI / 2; }
