@@ -36,6 +36,7 @@
       </span>
       <span class="word">Connect Spotify<span class="dots"></span></span>
     </a>
+    <p class="other"><a class="aside" id="pick" href="https://concert-finder-beta.vercel.app/?artists=1">or type your favorite artists</a></p>
     <p class="note">Live demo: an example account with made-up New York shows.</p>
     <p class="error" id="connect-error" hidden></p>
     </div>
@@ -45,6 +46,20 @@
 
   <!-- The sleeve card: lies exactly over the 3D sleeve once it reaches the middle of the screen. -->
   <div class="card" id="card">
+    <!-- 2b: front cover, for people without Spotify -->
+    <section class="face" data-step="artists" hidden aria-live="polite">
+      <h1>Who do you love live?</h1>
+      <form id="artists-form" autocomplete="off">
+        <textarea id="names" rows="4" maxlength="700" placeholder="One artist per line" aria-label="Your favorite artists, one per line"></textarea>
+        <div class="row">
+          <button class="ticket" type="submit">
+            <span class="stub"><span class="vinyl" aria-hidden="true"></span></span>
+            <span class="label"><small>Lineup</small>Next</span>
+          </button>
+        </div>
+        <p class="error" id="artists-error" hidden></p>
+      </form>
+    </section>
     <!-- 3: front cover -->
     <section class="face" data-step="zip" hidden aria-live="polite">
       <h1>Where are you tonight?</h1>

@@ -127,13 +127,17 @@ h1.title { font-size: clamp(30px, 2.7vw, 44px); line-height: 1.02; letter-spacin
 
 .row { display: flex; gap: var(--s6); flex-wrap: wrap; align-items: center; margin-top: 1.3em; }
 
-/* zip, written on the sleeve */
-input {
+/* zip and artist names, written on the sleeve */
+input, textarea {
   width: 100%; padding: 0.3em 0; font: 1.4em var(--serif); letter-spacing: 0.04em; color: var(--ink);
   background: transparent; border: 0; border-bottom: 1px solid var(--ink-rule); border-radius: 0; outline: none;
 }
-input::placeholder { color: rgba(36, 23, 15, 0.32); }
+input::placeholder, textarea::placeholder { color: rgba(36, 23, 15, 0.32); }
 input:focus { border-color: var(--shu); }
+textarea {   /* ruled like a tracklist: one line per artist */
+  --line: 1.5em; display: block; resize: none; height: calc(var(--line) * 4); padding: 0; font-size: 1.15em; line-height: var(--line);
+  border: 0; background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--ink-rule) calc(var(--line) - 1px) var(--line)) local;
+}
 
 /* results: the back of the sleeve, the shows as a tracklist */
 .shows { list-style: none; padding: 0; margin: 0 0 0.8em; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
@@ -171,6 +175,6 @@ body.stacked .spin-connect { flex-direction: row; gap: var(--s3); }
 body.stacked .spin-connect .word { font: 400 var(--start-text)/1.02 var(--serif); letter-spacing: -0.02em; padding-left: 0; }
 body.stacked .disc-wrap { width: clamp(72px, 6vw, 96px); height: clamp(72px, 6vw, 96px); }
 body.stacked .disc { width: 82%; height: 82%; }
-body.stacked .error { flex-basis: 100%; text-align: center; margin: 0; }
+body.stacked .error, body.stacked .other { flex-basis: 100%; text-align: center; margin: 0; }
 .note { color: var(--muted); font: italic 14px/1.4 var(--serif); flex-basis: 100%; text-align: center; margin: 0; }   /* GitHub Pages copy only */
 .card .note { flex: none; color: var(--shu); font-size: 0.85em; text-align: left; margin: 0 0 0.5em; }

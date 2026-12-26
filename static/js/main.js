@@ -11,7 +11,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const scene = createScene($("stage"));
 // The start screen is stacked (room on top, words underneath); every later step has the words
 // on the left and the room on the right. Coming back from Spotify (?connected) skips the start.
-document.body.classList.toggle("stacked", !location.search.includes("connected"));
+document.body.classList.toggle("stacked", !/connected|artists/.test(location.search));
 
 // Where the room goes: on the start screen, the space above the words; otherwise the CSS #frame box.
 function roomBox() {
@@ -29,7 +29,7 @@ fitFrame();
 window.addEventListener("resize", () => fitFrame());
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
-const state = { demo: false, artists: [], count: 0, radius: 25 };
+const state = { demo: false, picked: false, artists: [], count: 0, radius: 25 };
 
 // Show one step's words. "zip" and "results" are printed on the sleeve card.
 function show(step) {
@@ -39,9 +39,9 @@ function show(step) {
     document.body.classList.toggle("stacked", stacked);
     fitFrame();   // fit the room above the words, or move it back to the right column
   }
-  const onCard = step === "zip" || step === "results";
+  const onCard = ["artists", "zip", "results"].includes(step);
   if (onCard) {
-    $("card").style.backgroundImage = `url(${scene.art[step === "zip" ? "front" : "back"]})`;
+    $("card").style.backgroundImage = `url(${scene.art[step === "results" ? "back" : "front"]})`;
     // centered at first; later printed right on the cover standing beside the record player
     const b = scene.cardBox(), el = $("card");
     Object.assign(el.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
@@ -91,14 +91,48 @@ async function start() {
 
   const session = await fetch("/api/session").then((r) => r.json());
   state.demo = session.demo;
+  state.picked = Boolean(session.picked);
   if (session.connected) {
     $("logout").hidden = false;
-    $("logout").textContent = session.demo ? "Example account · Leave" : "Log out";
+    $("logout").textContent = session.demo ? "Example account · Leave" : session.picked ? "Start over" : "Log out";
     loading();
+  } else if (params.has("artists")) {
+    artistsStep();
   } else {
     show("connect");
   }
 }
+
+// ---------------------------------------------------------------------------
+// Step 1b — no Spotify: type your favorite artists on the sleeve
+// ---------------------------------------------------------------------------
+async function artistsStep() {
+  show("loading");
+  $("logout").hidden = false;
+  $("logout").textContent = "Start over";
+  await scene.pullSleeve();
+  show("artists");
+  $("names").focus();
+}
+// (on the GitHub Pages copy this link leads to the full app instead)
+if ($("pick").origin === location.origin) {
+  $("pick").addEventListener("click", (e) => { e.preventDefault(); artistsStep(); });
+}
+
+$("artists-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fail = (msg) => { $("artists-error").textContent = msg; $("artists-error").hidden = !msg; };
+  fail("");
+  const res = await fetch("/api/picks", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names: $("names").value }),
+  }).catch(() => null);
+  const data = res ? await res.json().catch(() => ({})) : {};
+  if (!res || !res.ok) return fail(data.error || "Couldn't reach the app. Check your internet and try again.");
+  state.picked = true;
+  state.artists = data.artists;
+  state.count = data.count;
+  zipStep();
+});
 
 // ---------------------------------------------------------------------------
 // Step 2 — loading: a sleeve comes off the shelf; its record peeks out and turns
@@ -113,6 +147,7 @@ async function loading() {
   if (!res || !res.ok) {
     await scene.peekRecord(false);
     await scene.dropSleeve();
+    $("logout").hidden = true;
     show("connect");
     scene.goTo("room", 2.8);
     $("connect-error").textContent = data.error || "Couldn't reach the app. Is it still running?";
@@ -207,7 +242,7 @@ async function search(lat, lon, label) {
 async function results(shows) {
   $("results-title").textContent = shows.length ? "Playing near you" : "Quiet night nearby";
   const list = $("shows");
-  list.innerHTML = shows.length ? "" : `<li class="empty">None of your top artists are playing that close. Try another zip.</li>`;
+  list.innerHTML = shows.length ? "" : `<li class="empty">${state.picked ? "None of those artists" : "None of your top artists"} are playing that close. Try another zip.</li>`;
 
   // One row per artist + venue (best match first), its dates together: "Dec 26 & 27".
   const rows = [];
