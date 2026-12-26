@@ -284,10 +284,11 @@ function datesLabel(isoDates) {
 }
 
 // Every show on the cover, no scrolling: shrink the card's type until the list fits.
+// On phones that would be unreadable, so the type stops at 15px and the list scrolls.
 function fitCard() {
-  const card = $("card"), list = $("shows");
+  const card = $("card"), list = $("shows"), smallest = innerWidth <= 600 ? 15 : 7;
   let size = parseFloat(getComputedStyle(card).fontSize);
-  while (list.scrollHeight > list.clientHeight + 1 && size > 7) {
+  while (list.scrollHeight > list.clientHeight + 1 && size > smallest) {
     size -= 0.5;
     card.style.fontSize = `${size}px`;
   }
