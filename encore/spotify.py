@@ -19,6 +19,10 @@ class SpotifyAuthError(Exception):
     pass
 
 
+class SpotifyNotInvited(Exception):
+    """Login worked, but this account isn't on the app's User Management list (Spotify allows 5)."""
+
+
 def authorize_url(client_id, redirect_uri, state):
     params = {
         "client_id": client_id,
@@ -50,6 +54,8 @@ def fetch_all_pages(url, token, pages_left=3):
     response = requests.get(url, headers={"Authorization": f"Bearer {token}"}, timeout=10)
     if response.status_code == 401:
         raise SpotifyAuthError("Spotify session expired")
+    if response.status_code == 403:
+        raise SpotifyNotInvited()
     response.raise_for_status()
     page = response.json()
     return page.get("items", []) + fetch_all_pages(page.get("next"), token, pages_left - 1)

@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from flask import (Flask, Response, jsonify, redirect, render_template, request, session,
                    stream_with_context, url_for)
 
-from encore import concerts, demo, seatgeek, spotify
+from encore import concerts, demo, picks, seatgeek, spotify
 from encore.automata import is_valid_zip
 from encore.net import NetworkError
 from encore.ranking import rank_events
@@ -92,6 +92,7 @@ def callback():
     except NetworkError:
         return redirect(url_for("home", error="network"))
     session["demo"] = False
+    session.pop("picks", None)
     ARTISTS.pop(visitor(), None)
     return redirect(url_for("home", connected=1))
 
@@ -115,10 +116,25 @@ def logout():
 @app.route("/api/session")
 def api_session():
     return jsonify({
-        "connected": bool(session.get("token") or session.get("demo")),
+        "connected": bool(session.get("token") or session.get("demo") or session.get("picks")),
         "demo": bool(session.get("demo")),
+        "picked": bool(session.get("picks")),
         "spotify_ready": bool(SPOTIFY_ID and SPOTIFY_SECRET),
     })
+
+
+@app.route("/api/picks", methods=["POST"])
+def api_picks():
+    """No Spotify needed: remember the artists someone typed (in their cookie)."""
+    body = request.get_json(silent=True)
+    text = body.get("names") if isinstance(body, dict) else None
+    names = picks.parse_names(text) if isinstance(text, str) else []
+    if not names:
+        return jsonify({"error": "Type at least one artist."}), 400
+    ARTISTS.pop(session.get("uid"), None)
+    session.clear()
+    session["picks"] = names
+    return jsonify({"count": len(names), "artists": picks.artists(names)})
 
 
 @app.route("/api/artists")
@@ -126,12 +142,18 @@ def api_artists():
     uid = visitor()
     if session.get("demo"):
         artists = demo.artists()
+    elif session.get("picks"):
+        artists = picks.artists(session["picks"])
     elif session.get("token"):
         try:
             artists = spotify.fetch_top_artists(session["token"])
         except spotify.SpotifyAuthError:
             session.clear()
             return jsonify({"error": "Your Spotify login expired. Connect again."}), 401
+        except spotify.SpotifyNotInvited:
+            session.clear()
+            return jsonify({"error": "Spotify only lets people I've invited connect here. "
+                                     "Type your favorite artists instead."}), 403
         except NetworkError:
             return jsonify({"error": "Couldn't reach Spotify. Check your internet and try again."}), 502
     else:
@@ -164,12 +186,15 @@ def api_search():
     lat, lon = float(request.args["lat"]), float(request.args["lon"])
     radius = int(request.args.get("radius", 25))
     is_demo = bool(session.get("demo"))
-    artists = ARTISTS.get(session.get("uid")) or (demo.artists() if is_demo else [])
+    if session.get("picks"):
+        artists = picks.artists(session["picks"])
+    else:
+        artists = ARTISTS.get(session.get("uid")) or (demo.artists() if is_demo else [])
     if not artists and session.get("token"):
         # On a host like Vercel each request may run on a fresh server without the cache: ask Spotify again.
         try:
             artists = spotify.fetch_top_artists(session["token"])
-        except (spotify.SpotifyAuthError, NetworkError):
+        except (spotify.SpotifyAuthError, spotify.SpotifyNotInvited, NetworkError):
             artists = []
 
     def run():

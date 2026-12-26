@@ -19,6 +19,7 @@ from encore.ranking import rank_events
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
+FULL_APP = "https://concert-finder-beta.vercel.app/"
 NOTE = '<p class="note">Live demo: an example account with made-up New York shows.</p>'
 
 
@@ -33,6 +34,7 @@ def page():
     html = html.replace('"/static/', '"static/')
     html = swap(html, 'href="/login"', 'href="?connected=1"')
     html = swap(html, 'href="/logout"', 'href="./"')
+    html = swap(html, 'href="?artists=1"', f'href="{FULL_APP}?artists=1"')   # typing artists needs the server
     html = swap(html, "js/main.js", "js/pages-api.js")
     html = swap(html, '<button class="aside" type="button" id="geo">', '<button class="aside" type="button" id="geo" hidden>')
     html = swap(html, '<ol class="shows" id="shows"></ol>', '<ol class="shows" id="shows"></ol>\n      <p class="note">Example shows, not real dates.</p>')

@@ -2,7 +2,7 @@
 
 **[Open the live demo](https://feliciatiffany.github.io/concert-finder/)** (an example account with made-up New York shows)
 
-**[Open the full app](https://concert-finder-beta.vercel.app)** (real Spotify login, for accounts I've invited)
+**[Open the full app](https://concert-finder-beta.vercel.app)** (type your favorite artists, or connect Spotify if I've invited you)
 
 My vinyl collection is all the memories I have from concerts. Each record is one night: the crowd, the song everyone sang back, the walk home with my ears still ringing. The DJ or the artist is the record player, the thing that makes a memory play again. Every time I finish a concert, that record moves a little closer to the player because I keep playing it, and the ones I love most never really go back on the shelf. So maybe a record room is what my memory of concerts looks like: a wall of nights I've kept, and one turntable waiting for the next one.
 
